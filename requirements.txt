@@ -1,0 +1,7 @@
+streamlit>=1.40.0
+scikit-fuzzy>=0.5.0
+numpy>=1.26.0
+matplotlib>=3.9.0
+scipy>=1.13.0
+networkx>=3.3.0
+pandas>=2.2.0
