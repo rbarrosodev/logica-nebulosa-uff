@@ -181,7 +181,12 @@ def gerar_15_pacientes_heart_mock() -> pd.DataFrame:
     return pd.DataFrame(linhas)
 
 
-def render_diagnostico_final(resultado_final: float, sim_final=None):
+def render_diagnostico_final(
+    resultado_final: float,
+    sim_final=None,
+    grafico_grande: bool = False,
+    largura_total: bool = False,
+):
     st.metric(label="Probabilidade Final de Anomalia Cardíaca", value=f"{resultado_final:.2f}%")
 
     if resultado_final >= 65:
@@ -193,14 +198,34 @@ def render_diagnostico_final(resultado_final: float, sim_final=None):
 
     if sim_final is not None:
         st.subheader("Gráfico de Desfuzzificação (Diagnóstico Final)")
-        col_g, _ = st.columns([1.2, 1])
+        if largura_total:
+            col_g, _ = st.columns([1.8, 0.2])
+            tamanho_fig = (9.5, 4.2)
+            usar_largura_col = True
+        else:
+            proporcao_col = [2.2, 0.3] if grafico_grande else [1.2, 1]
+            tamanho_fig = (8.5, 4.2) if grafico_grande else (6.5, 3.3)
+            usar_largura_col = True if grafico_grande else False
+            col_g, _ = st.columns(proporcao_col)
+
         with col_g:
             plt.close("all")
             diag_final.view(sim=sim_final)
             fig = plt.gcf()
-            fig.set_size_inches(6.5, 3.3)
+            ax = plt.gca()
+
+            for linha in list(ax.lines):
+                if len(linha.get_xdata()) == 2 and linha.get_xdata()[0] == linha.get_xdata()[1]:
+                    linha.remove()
+
+            handles, labels = ax.get_legend_handles_labels()
+            filtrados = [(h, l) for h, l in zip(handles, labels) if l != "crisp value"]
+            if filtrados:
+                ax.legend([h for h, _ in filtrados], [l for _, l in filtrados], loc="upper left")
+
+            fig.set_size_inches(*tamanho_fig)
             fig.tight_layout()
-            st.pyplot(fig, use_container_width=False)
+            st.pyplot(fig, use_container_width=usar_largura_col)
 
 
 # ==========================================
@@ -277,6 +302,8 @@ def render_heart_app(use_mock: bool = False, seed: int = SEED, show_mode_toggle:
             st.markdown("O sistema recebe os outputs das Etapas 1 e 2 para gerar o diagnóstico definitivo.")
 
             col_a, col_b = st.columns(2)
+            resultado_final = None
+            sim_final = None
 
             with col_a:
                 st.write("### Dados Recebidos:")
@@ -307,9 +334,30 @@ def render_heart_app(use_mock: bool = False, seed: int = SEED, show_mode_toggle:
                         sim_final.compute()
                         resultado_final = float(sim_final.output["Diagnostico Final"])
 
-                        render_diagnostico_final(resultado_final, sim_final)
+                        st.session_state["ultimo_resultado_final"] = resultado_final
+                        st.session_state["ultimo_input_agudo_final"] = st.session_state["val_agudo"]
+                        st.session_state["ultimo_input_cronico_final"] = input_cronico_seguro
                 else:
                     st.info("Execute pelo menos a Etapa 1 para gerar o diagnóstico.")
+
+            if st.session_state.get("ultimo_resultado_final") is not None and st.session_state["val_agudo"] is not None:
+                input_cronico_seguro = (
+                    st.session_state["val_cronico"]
+                    if st.session_state["val_cronico"] is not None
+                    else 0.0
+                )
+                sim_final_plot = ctrl.ControlSystemSimulation(ctrl_final)
+                sim_final_plot.input["Input Agudo"] = st.session_state["val_agudo"]
+                sim_final_plot.input["Input Cronico"] = input_cronico_seguro
+                sim_final_plot.compute()
+
+                st.markdown("---")
+                render_diagnostico_final(
+                    st.session_state["ultimo_resultado_final"],
+                    sim_final=sim_final_plot,
+                    grafico_grande=True,
+                    largura_total=True,
+                )
 
     else:
         st.header(f"Simulação em Lote: 15 Pacientes Mockados (seed={seed})")

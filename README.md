@@ -1,86 +1,145 @@
-<h1>Sistemas Especialistas com Lógica Nebulosa (UFF)</h1>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+</head>
+<body>
 
-<p>Protótipos de sistemas de inferência <em>fuzzy</em> (Mamdani) desenvolvidos para a disciplina de <strong>Lógica Nebulosa</strong> do Instituto de Computação da <strong>Universidade Federal Fluminense (UFF)</strong>, utilizando <code>scikit-fuzzy</code> e interface interativa em <code>Streamlit</code>.</p>
+<h1>Sistemas Especialistas Fuzzy — Avaliação de Estresse e Diagnóstico Cardíaco</h1>
 
-<h2>Sobre o Trabalho</h2>
-
-<p>O repositório contém duas aplicações de apoio à decisão baseadas em conjuntos nebulosos e regras especialistas:</p>
-
-<ol>
-  <li>
-    <strong>Diagnóstico Cardíaco Hierárquico (<code>heart.py</code>):</strong>
-    <ul>
-      <li>Implementa uma arquitetura de <strong>inferência <em>fuzzy</em> em cascata</strong> composta por três módulos ("caixas pretas"):
-        <ul>
-          <li><strong>Etapa 1 (Risco Agudo):</strong> avalia sinais vitais e triagem inicial (<code>Idade</code>, <code>Dor no Peito</code>, <code>BPM</code> e <code>SpO2</code>).</li>
-          <li><strong>Etapa 2 (Risco Crônico):</strong> avalia histórico laboratorial e metabólico (<code>Pressão Arterial Sistólica</code>, <code>Colesterol Total</code> e <code>Glicemia</code>).</li>
-          <li><strong>Etapa 3 (Diagnóstico Consolidado):</strong> funde os índices de saída das duas etapas anteriores para estimar o risco cardíaco final (<code>Baixo Risco</code>, <code>Risco Moderado</code> ou <code>Risco Crítico</code>).</li>
-        </ul>
-      </li>
-    </ul>
-  </li>
-  <li>
-    <strong>Avaliação de Estresse e Burnout (<code>burnout.py</code>):</strong>
-    <ul>
-      <li>Cruza métricas fisiológicas coletadas por <em>smartwatch</em> (Amazfit) e variáveis comportamentais (<code>BPM em repouso</code>, <code>Horas de Sono</code>, <code>Horas de Tela</code> e <code>Tensão Muscular</code>) para calcular o <strong>Índice de Estresse (0% a 100%)</strong> e exibir o gráfico de desfuzzificação por área de pertinência.</li>
-      <li>Sem flags, utiliza os valores inseridos manualmente pelos controles deslizantes da interface. Com a flag <code>--mock</code>, carrega automaticamente <strong>15 pacientes fictícios</strong> (<code>P01</code> a <code>P15</code>, com <em>seed</em> fixa) explorando todos os graus de risco (<strong>Baixo Risco</strong>, <strong>Estado de Alerta</strong> e <strong>Alerta Crítico</strong>).</li>
-    </ul>
-  </li>
-</ol>
-
-<h2>Referência e Datasets Inspiradores</h2>
+<p>
+  Projeto desenvolvido para a disciplina de <strong>Lógica Nebulosa</strong> do curso de Ciência da Computação da
+  <strong>Universidade Federal Fluminense (UFF)</strong>. O repositório reúne dois sistemas especialistas baseados em
+  inferência <strong>Mamdani</strong> com <code>scikit-fuzzy</code> e interface interativa em <code>Streamlit</code>:
+</p>
 
 <ul>
-  <li>
-    <strong>UCI Heart Disease Dataset (Base de inspiração clínica para <code>heart.py</code>):</strong>
-    <ul>
-      <li>Detrano, R. et al. (1989). <em>International application of a new probability algorithm for the diagnosis of coronary artery disease</em>. American Journal of Cardiology.</li>
-      <li>Repositório oficial: <a href="https://archive.ics.uci.edu/dataset/45/heart+disease" target="_blank">UCI Machine Learning Repository — Heart Disease (ID 45)</a></li>
-    </ul>
-  </li>
+  <li><strong>Estresse e Fadiga (<code>burnout.py</code>):</strong> avalia o risco de exaustão/burnout combinando dados fisiológicos de smartwatch (Amazfit) e percepção comportamental.</li>
+  <li><strong>Diagnóstico Cardíaco Hierárquico (<code>heart.py</code>):</strong> estrutura a inferência em cascata em três etapas (risco agudo, risco crônico e consolidação final), com variáveis inspiradas em indicadores clínicos como o conjunto de dados <em>UCI Heart Disease</em>.</li>
+  <li><strong>Portal Unificado (<code>app.py</code>):</strong> permite alternar entre os sistemas e entre os modos de dados diretamente pela interface gráfica, sem reiniciar o servidor no terminal.</li>
 </ul>
+
+<h2>Estrutura do Projeto</h2>
+
+<pre><code>logica-nebulosa-uff/
+├── app.py           # Portal unificado com seletor de sistema e alternância de modo na UI
+├── burnout.py       # Sistema especialista de estresse/fadiga + simulação em lote (15 pacientes)
+├── heart.py         # Sistema especialista cardíaco em 3 etapas + simulação em lote (15 pacientes)
+├── Makefile         # Automação de ambiente virtual, instalação, execução e limpeza
+├── requirements.txt # Dependências do projeto
+└── README.md        # Documentação do projeto
+</code></pre>
+
+<h2>Ambiente e Instalação</h2>
+
+<p>
+  Para evitar conflitos de instalação no <strong>macOS</strong>, utilize versões compatíveis de <code>scipy</code> e
+  <code>numpy</code> no <code>requirements.txt</code>:
+</p>
+
+<pre><code>streamlit
+numpy&gt;=1.26.0
+scipy&gt;=1.13.0
+pandas
+scikit-fuzzy
+matplotlib
+</code></pre>
+
+<p>Crie o ambiente virtual e instale as dependências via <code>Makefile</code>:</p>
+
+<pre><code>make venv
+make setup
+</code></pre>
 
 <h2>Como Executar</h2>
 
-<h3>Opção 1: Usando o <code>Makefile</code></h3>
+<p>
+  Tanto o portal unificado quanto os módulos individuais aceitam a flag <code>--mock</code> para definir o modo inicial
+  (<strong>Entrada Manual</strong> por padrão ou <strong>Dados Mockados (15 pacientes)</strong> com <code>SEED = 42</code>).
+  Durante a execução no navegador, você pode alternar entre <em>Entrada Manual</em> e <em>Dados Mockados</em> (e, no
+  <code>app.py</code>, trocar entre <em>Estresse e Burnout</em> e <em>Diagnóstico Cardíaco</em>) na própria interface,
+  sem encerrar o processo no terminal.
+</p>
 
-<ol>
-  <li>Crie o ambiente virtual:
-    <pre><code>make venv</code></pre>
-  </li>
-  <li>Ative o ambiente virtual:
-    <pre><code>source .venv/bin/activate</code></pre>
-  </li>
-  <li>Instale as dependências:
-    <pre><code>make setup</code></pre>
-  </li>
-  <li>Execute uma das aplicações:
-    <pre><code>make run-heart
-# ou (entrada manual):
-make run-burnout
-# ou (15 pacientes mockados):
-make run-burnout-mock</code></pre>
-  </li>
-</ol>
+<h3>Via Makefile</h3>
 
-<h3>Opção 2: Manualmente</h3>
+<table>
+  <thead>
+    <tr>
+      <th>Comando</th>
+      <th>Descrição</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>make run</code></td>
+      <td>Inicia o portal unificado (<code>app.py</code>) em entrada manual</td>
+    </tr>
+    <tr>
+      <td><code>make run-mock</code></td>
+      <td>Inicia o portal unificado (<code>app.py</code>) com 15 pacientes mockados</td>
+    </tr>
+    <tr>
+      <td><code>make run-burnout</code></td>
+      <td>Inicia o sistema de estresse/burnout em entrada manual</td>
+    </tr>
+    <tr>
+      <td><code>make run-burnout-mock</code></td>
+      <td>Inicia o sistema de estresse/burnout com 15 pacientes mockados</td>
+    </tr>
+    <tr>
+      <td><code>make run-heart</code></td>
+      <td>Inicia o sistema cardíaco em entrada manual</td>
+    </tr>
+    <tr>
+      <td><code>make run-heart-mock</code></td>
+      <td>Inicia o sistema cardíaco com 15 pacientes mockados</td>
+    </tr>
+    <tr>
+      <td><code>make clean</code></td>
+      <td>Remove diretórios de cache e arquivos temporários</td>
+    </tr>
+  </tbody>
+</table>
 
-<ol>
-  <li>Crie e ative um ambiente virtual:
-    <pre><code>python3 -m venv .venv
-# Linux/macOS:
-source .venv/bin/activate
-# Windows (PowerShell):
-.venv\Scripts\Activate.ps1</code></pre>
-  </li>
-  <li>Instale os pacotes:
-    <pre><code>pip install -r requirements.txt</code></pre>
-  </li>
-  <li>Inicie a interface web:
-    <pre><code>streamlit run heart.py
-# ou (entrada manual):
+<h3>Execução Direta no Terminal</h3>
+
+<pre><code># Portal unificado
+streamlit run app.py
+streamlit run app.py -- --mock
+
+# Módulos independentes
 streamlit run burnout.py
-# ou com a flag --mock (15 pacientes mockados):
-streamlit run burnout.py -- --mock</code></pre>
-  </li>
-</ol>
+streamlit run burnout.py -- --mock
+streamlit run heart.py
+streamlit run heart.py -- --mock
+</code></pre>
+
+<h2>Detalhes dos Módulos</h2>
+
+<h3>1. Avaliação de Estresse e Fadiga (<code>burnout.py</code>)</h3>
+
+<ul>
+  <li><strong>Entradas:</strong> <code>BPM</code> (50–150), <code>Horas de Sono</code> (0–12), <code>Horas de Tela</code> (0–16) e <code>Tensão Muscular</code> (0–10).</li>
+  <li><strong>Saída:</strong> <code>Índice de Estresse</code> (0–100%), classificado em <em>Baixo Risco</em>, <em>Estado de Alerta</em> ou <em>Alerta Crítico</em>.</li>
+  <li><strong>Modo Mockado:</strong> gera de forma determinística (<code>SEED = 42</code>) 15 perfis distribuídos entre baixo risco, estado de alerta e alerta crítico, com tabela consolidada e inspeção individual do gráfico de pertinência.</li>
+</ul>
+
+<h3>2. Diagnóstico Cardíaco Hierárquico (<code>heart.py</code>)</h3>
+
+<ul>
+  <li><strong>Etapa 1 — Risco Agudo:</strong> avalia <code>Idade</code>, <code>Dor no Peito</code>, <code>BPM</code> e <code>SpO2</code>.</li>
+  <li><strong>Etapa 2 — Risco Crônico:</strong> avalia <code>Pressão Arterial Sistólica</code>, <code>Colesterol Total</code> e <code>Glicemia</code>.</li>
+  <li><strong>Etapa 3 — Diagnóstico Final:</strong> consolida as saídas das etapas anteriores para estimar a probabilidade final de anomalia cardíaca (<em>Baixo Risco</em>, <em>Risco Moderado</em> ou <em>Risco Crítico</em>).</li>
+  <li><strong>Modo Mockado:</strong> avalia 15 pacientes simulados com <code>SEED = 42</code>, exibindo métricas por faixa de risco, tabela completa e inspeção do gráfico de saída.</li>
+</ul>
+
+<h2>Interface e Visualização</h2>
+
+<ul>
+  <li>O estado do modo de dados é gerenciado via <code>st.session_state</code>, permitindo alternar entre entrada manual e simulação em lote na própria tela.</li>
+  <li>Os gráficos gerados com <code>matplotlib</code> ajustam o posicionamento da legenda para não cobrir as curvas/áreas de pertinência, ocultam a linha do <em>crisp value</em> quando desejado e utilizam dimensões ampliadas nas telas de entrada manual.</li>
+</ul>
+
+</body>
+</html>

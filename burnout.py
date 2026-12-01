@@ -128,7 +128,7 @@ def gerar_15_pacientes_mock() -> pd.DataFrame:
     return pd.DataFrame(linhas)
 
 
-def render_resultado(resultado: float, simulador_estresse):
+def render_resultado(resultado: float, simulador_estresse, grafico_grande: bool = False):
     st.header("Resultado da Inferência")
     st.metric(label="Índice de Estresse Calculado (0 a 100%)", value=f"{resultado:.2f}%")
 
@@ -140,14 +140,29 @@ def render_resultado(resultado: float, simulador_estresse):
         st.success("✅ **BAIXO RISCO**: Condição fisiológica e comportamental normal. Continue suas atividades.")
 
     st.subheader("Gráfico de Desfuzzificação (Área de Pertinência)")
-    col_g, _ = st.columns([1.2, 1])
+    proporcao_col = [3.0, 0.1] if grafico_grande else [1.2, 1]
+    tamanho_fig = (9.5, 4.5) if grafico_grande else (6.5, 3.3)
+    usar_largura_col = True if grafico_grande else False
+
+    col_g, _ = st.columns(proporcao_col)
     with col_g:
         plt.close("all")
         estresse.view(sim=simulador_estresse)
         fig = plt.gcf()
-        fig.set_size_inches(6.5, 3.3)
+        ax = plt.gca()
+
+        for linha in list(ax.lines):
+            if len(linha.get_xdata()) == 2 and linha.get_xdata()[0] == linha.get_xdata()[1]:
+                linha.remove()
+
+        handles, labels = ax.get_legend_handles_labels()
+        filtrados = [(h, l) for h, l in zip(handles, labels) if l != "crisp value"]
+        if filtrados:
+            ax.legend([h for h, _ in filtrados], [l for _, l in filtrados], loc="upper left")
+
+        fig.set_size_inches(*tamanho_fig)
         fig.tight_layout()
-        st.pyplot(fig, use_container_width=False)
+        st.pyplot(fig, use_container_width=usar_largura_col)
 
 
 # ---------------------------------------------------------
@@ -195,7 +210,7 @@ Este protótipo utiliza Lógica Nebulosa (*Fuzzy Logic*) para cruzar dados vitai
         with col2:
             if processar:
                 resultado, _, sim = calcular_estresse(val_bpm, val_sono, val_tela, val_tensao)
-                render_resultado(resultado, sim)
+                render_resultado(resultado, sim, grafico_grande=True)
             else:
                 st.info("Aguardando inserção dos dados. Ajuste os controles ao lado e clique em 'Calcular Índice de Estresse'.")
 
