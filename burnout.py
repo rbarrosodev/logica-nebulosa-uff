@@ -69,8 +69,13 @@ regra4 = ctrl.Rule(tensao["intensa"] & bpm["acelerada"], estresse["critico"])
 regra5 = ctrl.Rule(sono["boa"] & tela["aceitavel"], estresse["baixo"])
 regra6 = ctrl.Rule(bpm["levemente_acelerada"] & tela["alta"], estresse["alerta"])
 regra7 = ctrl.Rule(sono["ruim"] & tensao["intensa"], estresse["critico"])
+# A tensão cobre todo o intervalo de entrada. A exceção na regra de baixo
+# risco preserva o alerta da regra 6 quando ele já está plenamente ativo.
+regra8 = ctrl.Rule(tensao["nenhuma"] & ~(bpm["levemente_acelerada"] & tela["alta"]), estresse["baixo"])
+regra9 = ctrl.Rule(tensao["moderada"], estresse["alerta"])
+regra10 = ctrl.Rule(tensao["intensa"], estresse["critico"])
 
-sistema_controle = ctrl.ControlSystem([regra1, regra2, regra3, regra4, regra5, regra6, regra7])
+sistema_controle = ctrl.ControlSystem([regra1, regra2, regra3, regra4, regra5, regra6, regra7, regra8, regra9, regra10])
 
 # ---------------------------------------------------------
 # 4. MOTOR DE INFERÊNCIA E DADOS MOCKADOS (15 PACIENTES)
